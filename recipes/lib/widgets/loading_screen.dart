@@ -9,9 +9,9 @@ class LoadingScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(color: Colors.amber,),
+          CircularProgressIndicator(color: Colors.amber),
           SizedBox(height: 10),
-          Text('Բեռնվում է.....')
+          Text('Բեռնվում է.....'),
         ],
       ),
     );

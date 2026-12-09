@@ -1,21 +1,41 @@
-import 'dart:math';
-
+import 'package:recipes/data/recipe_repository.dart';
 import 'package:recipes/models/recipe.dart';
 
-class FakeRecipeRepository {
-  final List<Recipe> _recipes = [
-    Recipe(id: 1, name: 'Dolma', cuisine: 'Armenian', cookTimeMinutes: 90, difficulty: 'Medium', rating: 4.8),
-    Recipe(id: 2, name: 'Margherita Pizza', cuisine: 'Italian', cookTimeMinutes: 40, difficulty: 'Easy', rating: 4.5),
-    Recipe(id: 3, name: 'Beef Wellington', cuisine: 'British', cookTimeMinutes: 150, difficulty: 'Hard', rating: 4.7),
-    Recipe(id: 4, name: 'Pad Thai', cuisine: 'Thai', cookTimeMinutes: 30, difficulty: 'Medium', rating: 4.4),
-    Recipe(id: 5, name: 'Greek Salad', cuisine: 'Greek', cookTimeMinutes: 15, difficulty: 'Easy', rating: 4.2),
-    Recipe(id: 6, name: 'Khorovats', cuisine: 'Armenian', cookTimeMinutes: 60, difficulty: 'Medium', rating: 4.9),
+class FakeRecipeRepository implements RecipeRepository {
+  final List<Recipe> _recipes = const [
+    Recipe(
+      id: 1,
+      name: 'Dolma',
+      cuisine: 'Armenian',
+      cookTimeMinutes: 90,
+      difficulty: 'Medium',
+      rating: 4.8,
+      image: '',
+      ingredients: ['Grape leaves', 'Minced meat', 'Rice'],
+      instructions: ['Prepare the filling', 'Wrap the leaves', 'Cook until ready'],
+    ),
+    Recipe(
+      id: 2,
+      name: 'Margherita Pizza',
+      cuisine: 'Italian',
+      cookTimeMinutes: 40,
+      difficulty: 'Easy',
+      rating: 4.5,
+      image: '',
+      ingredients: ['Dough', 'Tomatoes', 'Mozzarella'],
+      instructions: ['Prepare the dough', 'Add toppings', 'Bake the pizza'],
+    ),
   ];
-  Future<List<Recipe>> fetchRecipes() async{
-    await Future.delayed(const Duration(seconds: 2));
-    if(Random().nextInt(3) == 0){
-      throw Exception('Failed to load recipes');
-    }
-    return _recipes;
-  }
+
+  @override
+  Future<List<Recipe>> fetchRecipes() async => _recipes;
+
+  @override
+  Future<Recipe> fetchRecipeById(int id) async =>
+      _recipes.firstWhere((recipe) => recipe.id == id);
+
+  @override
+  Future<List<Recipe>> searchRecipes(String query) async => _recipes
+      .where((recipe) => recipe.name.toLowerCase().contains(query.toLowerCase()))
+      .toList();
 }

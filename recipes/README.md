@@ -1,17 +1,11 @@
-# recipes
+# Recipes
 
-A new Flutter project.
+## Ինչպես է աշխատում API-ի բեռնումը
 
-## Getting Started
+`http.get`-ը հարցում է ուղարկում սերվերին և վերադարձնում `Response`։ `response.body`-ը տեքստային string է, որը `jsonDecode`-ով դառնում է Dart-ի `Map` կամ `List`։ Յուրաքանչյուր map-ը `Recipe.fromJson`-ով դառնում է `Recipe`, իսկ վերջում ստանում ենք `List<Recipe>`։
 
-This project is a starting point for a Flutter application.
+Սերվերը ուղարկում է JSON տեքստ, ոչ թե Dart օբյեկտներ, դրա համար անհրաժեշտ է `jsonDecode`։
 
-A few resources to get you started if this is your first Flutter project:
+Details էջը ստանում է միայն `id`, որպեսզի տվյալները բեռնվեն թարմ API-ից, ցուցակից թերի օբյեկտ չփոխանցվի, և էջը հնարավոր լինի բացել նաև URL/deeplink-ով։
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Հնարավոր սխալներն են՝ ինտերնետի բացակայություն, timeout, 404/500 պատասխան և սխալ JSON ձևաչափ։ Repository-ն սխալը նետում է, իսկ UI-ն `FutureBuilder`-ի `hasError`-ի միջոցով ցույց է տալիս error վիճակը։
