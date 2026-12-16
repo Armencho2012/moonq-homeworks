@@ -1,71 +1,123 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:recipes/models/recipe.dart';
-import 'package:recipes/screens/recipes_main.dart';
-import 'package:recipes/widgets/loading_screen.dart';
+import 'package:recipes/providers/favorites_provider.dart';
 
-class RecipeDetails extends StatefulWidget {
-  final int id;
-  const RecipeDetails({super.key, required this.id});
-  @override
-  State<RecipeDetails> createState() => RecipeDetailsState();
-}
-
-class RecipeDetailsState extends State<RecipeDetails> {
-  late Future<Recipe> _future;
-  @override
-  void initState() {
-    super.initState();
-    _future = recipeRepository.fetchRecipeById(widget.id);
-  }
+class RecipeDetails extends StatelessWidget {
+  final Recipe recipe;
+  const RecipeDetails({super.key, required this.recipe});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Recipe details')),
-    body: FutureBuilder<Recipe>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: LoadingScreen());
-        }
-        if (snapshot.hasError) {
-          return Center(child: Text('Սխալ: ${snapshot.error}'));
-        }
-        final recipe = snapshot.data;
-        if (recipe == null) {
-          return const Center(child: Text('Բաղադրատոմսը չի գտնվել'));
-        }
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Image.network(
-              recipe.image,
-              height: 220,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox(
-                height: 220,
+  Widget build(BuildContext context) {
+    final favorite = context.select<FavoritesProvider, bool>(
+      (p) => p.isFavorite(recipe.id),
+    );
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(recipe.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(
+            tooltip: favorite
+                ? 'Հեռացնել սիրելիներից'
+                : 'Ավելացնել սիրելիներին',
+            onPressed: () =>
+                context.read<FavoritesProvider>().toggle(recipe.id),
+            icon: Icon(
+              favorite ? Icons.favorite : Icons.favorite_border,
+              color: favorite ? Colors.red : null,
+            ),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          Image.network(
+            recipe.image,
+            height: 240,
+            cacheWidth: 900,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const SizedBox(
+              height: 240,
+              child: ColoredBox(
+                color: Color(0xffeeeeee),
                 child: Icon(Icons.restaurant, size: 64),
               ),
             ),
-            Text(
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+            child: Text(
               recipe.name,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
-            Text('⭐ ${recipe.rating}'),
-            const Text(
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Chip(
+                  avatar: const Icon(Icons.public, size: 18),
+                  label: Text(recipe.cuisine),
+                  visualDensity: VisualDensity.compact,
+                ),
+                Chip(
+                  avatar: const Icon(Icons.signal_cellular_alt, size: 18),
+                  label: Text(recipe.difficulty),
+                  visualDensity: VisualDensity.compact,
+                ),
+                Chip(
+                  avatar: const Icon(Icons.schedule, size: 18),
+                  label: Text('${recipe.cookTimeMinutes} րոպե'),
+                  visualDensity: VisualDensity.compact,
+                ),
+                Chip(
+                  avatar: const Icon(Icons.star, size: 18),
+                  label: Text(recipe.rating.toStringAsFixed(1)),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+            child: Text(
               'Բաղադրիչներ',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
-            ...recipe.ingredients.map((item) => Text('• $item')),
-            const Text(
+          ),
+          ...recipe.ingredients.map(
+            (item) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.circle, size: 8, color: Colors.green),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(item)),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+            child: Text(
               'Պատրաստման քայլեր',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
-            ...recipe.instructions.asMap().entries.map(
-              (item) => Text('${item.key + 1}. ${item.value}'),
+          ),
+          ...recipe.instructions.asMap().entries.map(
+            (entry) => ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+              leading: CircleAvatar(child: Text('${entry.key + 1}')),
+              title: Text(entry.value),
             ),
-          ],
-        );
-      },
-    ),
-  );
+          ),
+        ],
+      ),
+    );
+  }
 }

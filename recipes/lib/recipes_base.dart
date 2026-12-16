@@ -9,7 +9,7 @@ class RecipesBase extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Recipes App',
-      home: RecipesMain(),
+      home: const RecipesMain(),
     );
   }
 }
