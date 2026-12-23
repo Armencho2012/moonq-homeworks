@@ -9,67 +9,56 @@ import 'package:recipes/data/recipe_repository.dart';
 import 'package:recipes/models/recipe.dart';
 
 class ApiRecipeRepository implements RecipeRepository {
-  ApiRecipeRepository({http.Client? client})
-    : _client = client ?? http.Client();
+  static const String _baseUrl = 'https://dummyjson.com/recipes';
+  static const Duration _timeout = Duration(seconds: 10);
 
-  final http.Client _client;
-  static const _baseUrl = 'https://dummyjson.com/recipes';
-  static const _timeout = Duration(seconds: 10);
+  Future<Map<String, dynamic>> _getJson(Uri url) async {
+    try {
+      final response = await http.get(url).timeout(_timeout);
+
+      if (response.statusCode != 200) {
+        debugPrint('📡 GET ${url.path} → ${response.statusCode}');
+        throw ApiRequestException(response.statusCode);
+      }
+
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    } on SocketException {
+      throw const ApiRequestException(null, offline: true);
+    } on TimeoutException {
+      throw const ApiRequestException(null, timeout: true);
+    }
+  }
+
+  List<Recipe> _parseRecipes(Map<String, dynamic> data) {
+    final List<dynamic> list = data['recipes'] as List<dynamic>;
+    return list
+        .map((item) => Recipe.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
 
   @override
   Future<List<Recipe>> fetchRecipes() async {
-    final response = await _get(Uri.parse(_baseUrl));
-    final recipes = _parseRecipes(response);
-    _logResult('/recipes', response.statusCode, recipes.length);
+    final url = Uri.parse(_baseUrl);
+    final data = await _getJson(url);
+    final recipes = _parseRecipes(data);
+    debugPrint('📡 GET ${url.path} → 200 · ${recipes.length} բաղադրատոմս');
     return recipes;
   }
 
   @override
   Future<Recipe> fetchRecipeById(int id) async {
-    final response = await _get(Uri.parse('$_baseUrl/$id'));
-    final result = Recipe.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    );
-    _logResult('/recipes/$id', response.statusCode, 1);
-    return result;
+    final url = Uri.parse('$_baseUrl/$id');
+    final data = await _getJson(url);
+    debugPrint('📡 GET ${url.path} → 200');
+    return Recipe.fromJson(data);
   }
 
   @override
   Future<List<Recipe>> searchRecipes(String query) async {
-    final uri = Uri.parse('$_baseUrl/search')
-        .replace(queryParameters: {'q': query});
-    final response = await _get(uri);
-    final recipes = _parseRecipes(response);
-    _logResult(uri.path, response.statusCode, recipes.length);
+    final url = Uri.parse('$_baseUrl/search?q=${Uri.encodeQueryComponent(query)}');
+    final data = await _getJson(url);
+    final recipes = _parseRecipes(data);
+    debugPrint('📡 GET ${url.path} → 200 · ${recipes.length} բաղադրատոմս');
     return recipes;
   }
-
-  List<Recipe> _parseRecipes(http.Response response) {
-    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-    final items = decoded['recipes'] as List<dynamic>;
-    return items
-        .map((item) => Recipe.fromJson(item as Map<String, dynamic>))
-        .toList();
-  }
-
-  void _logResult(String path, int statusCode, int count) {
-    debugPrint('📡 GET $path → $statusCode · $count բաղադրատոմս');
-  }
-
-  Future<http.Response> _get(Uri uri) async {
-    try {
-      final response = await _client.get(uri).timeout(_timeout);
-      if (response.statusCode != 200) {
-        throw ApiRequestException(response.statusCode);
-      }
-      return response;
-    } on TimeoutException {
-      throw const ApiRequestException(null, timeout: true);
-    } on SocketException {
-      throw const ApiRequestException(null, offline: true);
-    } on http.ClientException {
-      throw const ApiRequestException(null, offline: true);
-    }
-  }
 }
-// ignore_for_file: avoid_print

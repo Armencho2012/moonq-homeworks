@@ -17,3 +17,19 @@ Recipes
 Որոնում
 
 Գրիր բաղադրատոմսի անունը որոնման դաշտում և հաստատիր՝ արդյունքները տեսնելու համար։
+
+
+## Մաս 2 · Provider, Սխալներ և UI
+
+1. **Քայլ առ քայլ `http.get`-ից մինչև քարտը էկրանին.**
+   `ApiRecipeRepository.fetchRecipes()`-ը ուղարկում է `http.get` հարցում, ստուգում `statusCode == 200`, `jsonDecode`-ով տեքստը դարձնում է `Map`, և ամեն տարրը `Recipe.fromJson`-ով վերածում է `Recipe`-ի։ `FutureBuilder`-ը ստանում է `List<Recipe>` և `GridView.builder`-ով նկարում է `RecipeCard`-երը։
+2. **Ինչպես է ինտերնետի սխալը հասնում `ErrorView`-ին.**
+   Երբ ինտերնետ չկա, `http.get`-ը նետում է `SocketException`։ Repository-ն այն բռնում է և նետում է `ApiRequestException(null, offline: true)`։ `FutureBuilder`-ի `snapshot.hasError`-ը դառնում է `true`, և էկրանին ցուցադրվում է `ErrorView`՝ «Ստուգեք ինտերնետ կապը» հաղորդագրությամբ։
+3. **Ինչ է կատարվում ❤️ սեղմելիս.**
+   `context.read<FavoritesProvider>().toggle(id)`-ը ավելացնում կամ հեռացնում է `id`-ն `_favoriteIds`-ից և կանչում է `notifyListeners()`։ Դրա շնորհիվ միայն `select` կամ `watch` օգտագործող համապատասխան widget-ները (քարտի ❤️ կոճակը, Badge-ը, Սիրելիների էջը) rebuild են լինում։
+4. **`watch`, `read`, `select` տարբերությունը.**
+   - `watch`: լսում է ամբողջ provider-ը և rebuild է անում ամեն փոփոխության ժամանակ (օգտագործվում է `build`-ում)։
+   - `select`: լսում է միայն provider-ի կոնկրետ մասը (օրինակ՝ `isFavorite(id)` կամ `count`) և rebuild է անում միայն երբ այդ մասը փոխվում է։
+   - `read`: ուղղակի վերցնում է provider-ը առանց լսելու (օգտագործվում է `onPressed`-ում)։
+5. **Ինչու են սիրելիները կորչում app-ը փակելիս (եթե չպահպանվեն).**
+   `FavoritesProvider`-ի `_favoriteIds`-ը պահվում է օպերատիվ հիշողության (RAM) մեջ, որը մաքրվում է app-ը փակելիս։ Այն պահպանելու համար օգտագործում ենք `SharedPreferences` (տեղային հիշողություն)։

@@ -6,7 +6,7 @@ import 'package:recipes/providers/favorites_provider.dart';
 void main() {
   runApp(
     ChangeNotifierProvider(
-      create: (_) => FavoritesProvider(),
+      create: (_) => FavoritesProvider()..load(),
       child: const RecipesBase(),
     ),
   );

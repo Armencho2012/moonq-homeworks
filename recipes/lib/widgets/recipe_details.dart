@@ -13,38 +13,46 @@ class RecipeDetails extends StatelessWidget {
       (p) => p.isFavorite(recipe.id),
     );
     return Scaffold(
-      appBar: AppBar(
-        title: Text(recipe.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            tooltip: favorite
-                ? 'Հեռացնել սիրելիներից'
-                : 'Ավելացնել սիրելիներին',
-            onPressed: () =>
-                context.read<FavoritesProvider>().toggle(recipe.id),
-            icon: Icon(
-              favorite ? Icons.favorite : Icons.favorite_border,
-              color: favorite ? Colors.red : null,
-            ),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          Image.network(
-            recipe.image,
-            height: 240,
-            cacheWidth: 900,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const SizedBox(
-              height: 240,
-              child: ColoredBox(
-                color: Color(0xffeeeeee),
-                child: Icon(Icons.restaurant, size: 64),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 260,
+            pinned: true,
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text(
+                recipe.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              background: Hero(
+                tag: 'recipe_${recipe.id}',
+                child: Image.network(
+                  recipe.image,
+                  cacheWidth: 900,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const ColoredBox(
+                    color: Color(0xffeeeeee),
+                    child: Icon(Icons.restaurant, size: 64),
+                  ),
+                ),
               ),
             ),
+            actions: [
+              IconButton(
+                tooltip: favorite
+                    ? 'Հեռացնել սիրելիներից'
+                    : 'Ավելացնել սիրելիներին',
+                onPressed: () =>
+                    context.read<FavoritesProvider>().toggle(recipe.id),
+                icon: Icon(
+                  favorite ? Icons.favorite : Icons.favorite_border,
+                  color: favorite ? Colors.red : null,
+                ),
+              ),
+            ],
           ),
+          SliverList(
+            delegate: SliverChildListDelegate([
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
             child: Text(
@@ -115,6 +123,9 @@ class RecipeDetails extends StatelessWidget {
               leading: CircleAvatar(child: Text('${entry.key + 1}')),
               title: Text(entry.value),
             ),
+          ),
+          const SizedBox(height: 24),
+        ]),
           ),
         ],
       ),

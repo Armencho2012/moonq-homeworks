@@ -19,15 +19,16 @@ class RecipeCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.network(
-              recipe.image,
-              // Decode a thumbnail because the card is much smaller than the
-              // source photo.
-              cacheWidth: 480,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const ColoredBox(
-                color: Color(0xffeeeeee),
-                child: Icon(Icons.restaurant, size: 48),
+            Hero(
+              tag: 'recipe_${recipe.id}',
+              child: Image.network(
+                recipe.image,
+                cacheWidth: 480,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const ColoredBox(
+                  color: Color(0xffeeeeee),
+                  child: Icon(Icons.restaurant, size: 48),
+                ),
               ),
             ),
             const DecoratedBox(
