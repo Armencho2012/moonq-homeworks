@@ -1,12 +1,23 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:recipes/recipes_base.dart';
 import 'package:provider/provider.dart';
 import 'package:recipes/providers/favorites_provider.dart';
+import 'package:recipes/providers/theme_provider.dart';
+import 'package:recipes/recipes_base.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final favoritesProvider = FavoritesProvider();
+  final themeProvider = ThemeProvider();
+  await favoritesProvider.load();
+  await themeProvider.load();
+
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => FavoritesProvider()..load(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: favoritesProvider),
+        ChangeNotifierProvider.value(value: themeProvider),
+      ],
       child: const RecipesBase(),
     ),
   );

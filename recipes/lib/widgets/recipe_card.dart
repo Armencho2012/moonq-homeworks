@@ -1,11 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:recipes/models/recipe.dart';
 import 'package:recipes/widgets/favorite_button.dart';
-import 'package:recipes/widgets/recipe_details.dart';
+import 'package:recipes/screens/recipe_details.dart';
 
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
-  const RecipeCard({super.key, required this.recipe});
+  final String heroPrefix;
+  const RecipeCard({
+    super.key,
+    required this.recipe,
+    this.heroPrefix = 'recipe',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -14,13 +19,18 @@ class RecipeCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => RecipeDetails(recipe: recipe)),
+          MaterialPageRoute(
+            builder: (_) => RecipeDetails(
+              recipe: recipe,
+              heroTag: '${heroPrefix}_${recipe.id}',
+            ),
+          ),
         ),
         child: Stack(
           fit: StackFit.expand,
           children: [
             Hero(
-              tag: 'recipe_${recipe.id}',
+              tag: '${heroPrefix}_${recipe.id}',
               child: Image.network(
                 recipe.image,
                 cacheWidth: 480,

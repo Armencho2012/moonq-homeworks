@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:recipes/providers/favorites_storage.dart';
+import 'package:recipes/storage/favorites_storage.dart';
 
 class FavoritesProvider extends ChangeNotifier {
   final _storage = FavoritesStorage();

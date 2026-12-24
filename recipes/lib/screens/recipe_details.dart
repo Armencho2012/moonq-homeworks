@@ -5,7 +5,8 @@ import 'package:recipes/providers/favorites_provider.dart';
 
 class RecipeDetails extends StatelessWidget {
   final Recipe recipe;
-  const RecipeDetails({super.key, required this.recipe});
+  final String? heroTag;
+  const RecipeDetails({super.key, required this.recipe, this.heroTag});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +26,7 @@ class RecipeDetails extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               background: Hero(
-                tag: 'recipe_${recipe.id}',
+                tag: heroTag ?? 'recipe_${recipe.id}',
                 child: Image.network(
                   recipe.image,
                   cacheWidth: 900,
@@ -67,36 +68,14 @@ class RecipeDetails extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                Chip(
-                  avatar: const Icon(Icons.public, size: 18),
-                  label: Text(recipe.cuisine),
-                  visualDensity: VisualDensity.compact,
-                ),
-                Chip(
-                  avatar: const Icon(Icons.signal_cellular_alt, size: 18),
-                  label: Text(recipe.difficulty),
-                  visualDensity: VisualDensity.compact,
-                ),
-                Chip(
-                  avatar: const Icon(Icons.schedule, size: 18),
-                  label: Text('${recipe.cookTimeMinutes} րոպե'),
-                  visualDensity: VisualDensity.compact,
-                ),
-                Chip(
-                  avatar: const Icon(Icons.star, size: 18),
-                  label: Text(recipe.rating.toStringAsFixed(1)),
-                  visualDensity: VisualDensity.compact,
-                ),
+                _buildChip(Icons.public, recipe.cuisine),
+                _buildChip(Icons.signal_cellular_alt, recipe.difficulty),
+                _buildChip(Icons.schedule, '${recipe.cookTimeMinutes} րոպե'),
+                _buildChip(Icons.star, recipe.rating.toStringAsFixed(1)),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-            child: Text(
-              'Բաղադրիչներ',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
+          _buildSectionTitle(context, 'Բաղադրիչներ'),
           ...recipe.ingredients.map(
             (item) => Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
@@ -110,13 +89,7 @@ class RecipeDetails extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-            child: Text(
-              'Պատրաստման քայլեր',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
+          _buildSectionTitle(context, 'Պատրաստման քայլեր'),
           ...recipe.instructions.asMap().entries.map(
             (entry) => ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 20),
@@ -129,6 +102,21 @@ class RecipeDetails extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildChip(IconData icon, String label) {
+    return Chip(
+      avatar: Icon(icon, size: 18),
+      label: Text(label),
+      visualDensity: VisualDensity.compact,
+    );
+  }
+
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+      child: Text(title, style: Theme.of(context).textTheme.titleLarge),
     );
   }
 }
