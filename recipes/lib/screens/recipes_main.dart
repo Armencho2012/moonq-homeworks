@@ -6,6 +6,7 @@ import 'package:recipes/models/recipe.dart';
 import 'package:recipes/screens/favorites_screen.dart';
 import 'package:recipes/screens/recipes_screen.dart';
 import 'package:recipes/screens/settings_screen.dart';
+import 'package:recipes/screens/shopping_list_screen.dart';
 import 'package:recipes/widgets/favorites_badge.dart';
 
 final RecipeRepository recipeRepository = ApiRecipeRepository();
@@ -56,12 +57,16 @@ class _RecipesMainState extends State<RecipesMain> {
             onRetry: () => _load(_search.text),
             errorMessage: _errorMessage,
           ),
-          SettingsScreen()
+          SettingsScreen(),
+          ShoppingListScreen()
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (index) => setState(() => _tab = index),
+        labelTextStyle: const WidgetStatePropertyAll(
+          TextStyle(fontSize: 10, color: Colors.white),
+        ),
         destinations: [
           const NavigationDestination(
             icon: Icon(Icons.restaurant_menu),
@@ -74,6 +79,10 @@ class _RecipesMainState extends State<RecipesMain> {
           NavigationDestination(
             icon: Icon(Icons.settings), 
             label: 'Կարգավորումներ'
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.shopping_bag), 
+            label: 'Գնումներ'
           )
         ],
       ),
