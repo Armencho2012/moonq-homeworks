@@ -1,5 +1,6 @@
 import 'package:recipes/data/recipe_repository.dart';
 import 'package:recipes/models/recipe.dart';
+import 'package:recipes/models/recipe_page.dart';
 
 class FakeRecipeRepository implements RecipeRepository {
   final List<Recipe> _recipes = const [
@@ -12,7 +13,11 @@ class FakeRecipeRepository implements RecipeRepository {
       rating: 4.8,
       image: '',
       ingredients: ['Grape leaves', 'Minced meat', 'Rice'],
-      instructions: ['Prepare the filling', 'Wrap the leaves', 'Cook until ready'],
+      instructions: [
+        'Prepare the filling',
+        'Wrap the leaves',
+        'Cook until ready',
+      ],
     ),
     Recipe(
       id: 2,
@@ -36,6 +41,38 @@ class FakeRecipeRepository implements RecipeRepository {
 
   @override
   Future<List<Recipe>> searchRecipes(String query) async => _recipes
-      .where((recipe) => recipe.name.toLowerCase().contains(query.toLowerCase()))
+      .where(
+        (recipe) => recipe.name.toLowerCase().contains(query.toLowerCase()),
+      )
       .toList();
+
+  @override
+  Future<RecipePage> fetchRecipesPage({
+    int limit = 10,
+    int skip = 0,
+    String? sortBy,
+    String? order,
+  }) async => RecipePage(
+    recipes: _recipes,
+    total: _recipes.length,
+    skip: skip,
+    limit: limit,
+  );
+
+  @override
+  Future<RecipePage> searchRecipesPage(
+    String query, {
+    int limit = 10,
+    int skip = 0,
+    String? sortBy,
+    String? order,
+  }) async {
+    final recipes = await searchRecipes(query);
+    return RecipePage(
+      recipes: recipes,
+      total: recipes.length,
+      skip: skip,
+      limit: limit,
+    );
+  }
 }

@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:recipes/models/recipe.dart';
 import 'package:recipes/providers/favorites_provider.dart';
+import 'package:recipes/providers/shopping_list_provider.dart';
+import 'package:recipes/screens/cooking_screen.dart';
 import 'package:recipes/widgets/add_button.dart';
 
 class RecipeDetails extends StatelessWidget {
@@ -104,13 +106,37 @@ class RecipeDetails extends StatelessWidget {
                     children: [
                       _infoChip(Icons.public, recipe.cuisine),
                       _infoChip(Icons.signal_cellular_alt, recipe.difficulty),
-                      _infoChip(Icons.schedule, '${recipe.cookTimeMinutes} րոպե'),
+                      _infoChip(
+                        Icons.schedule,
+                        '${recipe.cookTimeMinutes} րոպե',
+                      ),
                       _infoChip(Icons.star, recipe.rating.toStringAsFixed(1)),
                     ],
                   ),
                   const SizedBox(height: 24),
                   Text('Բաղադրիչներ', style: textTheme.titleLarge),
                   const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        await context.read<ShoppingListProvider>().addAll(
+                          recipe.ingredients,
+                        );
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).clearSnackBars();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Բոլոր բաղադրիչները ավելացվել են'),
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.playlist_add),
+                      label: const Text('Ավելացնել բոլորը'),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   Card(
                     child: Column(
                       children: [
@@ -131,6 +157,28 @@ class RecipeDetails extends StatelessWidget {
                   const SizedBox(height: 24),
                   Text('Պատրաստման քայլեր', style: textTheme.titleLarge),
                   const SizedBox(height: 10),
+                  if (recipe.instructions.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => CookingScreen(
+                                  recipeName: recipe.name,
+                                  instructions: recipe.instructions,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.restaurant),
+                          label: const Text('Սկսել պատրաստել'),
+                        ),
+                      ),
+                    ),
                   ...recipe.instructions.asMap().entries.map(
                     (entry) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),

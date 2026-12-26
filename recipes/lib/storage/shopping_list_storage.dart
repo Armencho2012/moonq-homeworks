@@ -1,10 +1,19 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ShoppingListStorage {
-  static const _key = 'Shopping List';
+  static const _key = 'shopping_list_items';
+  static const _legacyKey = 'Shopping List';
   final _list = SharedPreferencesAsync();
 
-  Future<String?> load() => _list.getString(_key);
+  Future<List<String>> load() async {
+    final saved = await _list.getStringList(_key);
+    if (saved != null) return saved;
 
-  Future<void> save(String name) => _list.setString(_key, name);
+    final legacy = await _list.getString(_legacyKey);
+    return legacy == null || legacy.isEmpty
+        ? []
+        : legacy.split(',').map((item) => item.trim()).toList();
+  }
+
+  Future<void> save(List<String> items) => _list.setStringList(_key, items);
 }

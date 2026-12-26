@@ -8,6 +8,7 @@ import 'package:recipes/screens/recipes_screen.dart';
 import 'package:recipes/screens/settings_screen.dart';
 import 'package:recipes/screens/shopping_list_screen.dart';
 import 'package:recipes/widgets/favorites_badge.dart';
+import 'package:recipes/widgets/shopping_list_badge.dart';
 
 final RecipeRepository recipeRepository = ApiRecipeRepository();
 
@@ -21,6 +22,8 @@ class _RecipesMainState extends State<RecipesMain> {
   final _search = TextEditingController();
   late Future<List<Recipe>> _future;
   int _tab = 0;
+  String? _sortBy;
+  String? _sortOrder;
   @override
   void initState() {
     super.initState();
@@ -42,15 +45,55 @@ class _RecipesMainState extends State<RecipesMain> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_tab == 0 ? 'Բաղադրատոմսեր' : _tab == 1 ? 'Սիրելիներ': 'Կարգավորումներ')),
+      appBar: AppBar(
+        title: Text(
+          _tab == 0
+              ? 'Բաղադրատոմսեր'
+              : _tab == 1
+              ? 'Սիրելիներ'
+              : _tab == 2
+              ? 'Կարգավորումներ'
+              : 'Գնումներ',
+        ),
+        actions: _tab == 0
+            ? [
+                PopupMenuButton<String>(
+                  tooltip: 'Դասավորել',
+                  icon: const Icon(Icons.sort),
+                  onSelected: (value) {
+                    setState(() {
+                      final sort = switch (value) {
+                        'rating' => ('rating', 'desc'),
+                        'time' => ('cookTimeMinutes', 'asc'),
+                        'name' => ('name', 'asc'),
+                        _ => (null, null),
+                      };
+                      _sortBy = sort.$1;
+                      _sortOrder = sort.$2;
+                    });
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(
+                      value: 'rating',
+                      child: Text('Ըստ գնահատականի'),
+                    ),
+                    PopupMenuItem(value: 'time', child: Text('Ըստ ժամանակի')),
+                    PopupMenuItem(value: 'name', child: Text('Ըստ անվան')),
+                  ],
+                ),
+              ]
+            : null,
+      ),
       body: IndexedStack(
         index: _tab,
         children: [
           RecipesScreen(
             searchController: _search,
-            future: _future,
+            repository: recipeRepository,
             onSearch: _load,
             errorMessage: _errorMessage,
+            sortBy: _sortBy,
+            sortOrder: _sortOrder,
           ),
           FavoritesScreen(
             future: _future,
@@ -58,7 +101,7 @@ class _RecipesMainState extends State<RecipesMain> {
             errorMessage: _errorMessage,
           ),
           SettingsScreen(),
-          ShoppingListScreen()
+          ShoppingListScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -77,19 +120,18 @@ class _RecipesMainState extends State<RecipesMain> {
             label: 'Սիրելիներ',
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings), 
-            label: 'Կարգավորումներ'
+            icon: Icon(Icons.settings),
+            label: 'Կարգավորումներ',
           ),
           NavigationDestination(
-            icon: Icon(Icons.shopping_bag), 
-            label: 'Գնումներ'
-          )
+            icon: const ShoppingListBadge(),
+            label: 'Գնումներ',
+          ),
         ],
       ),
     );
   }
 }
-
 
 String _errorMessage(Object? error) {
   if (error is ApiRequestException) {

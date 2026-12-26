@@ -22,9 +22,7 @@ class RecipeGrid extends StatelessWidget {
       childAspectRatio: .78,
     ),
     itemCount: recipes.length,
-    itemBuilder: (_, i) => RecipeCard(
-      recipe: recipes[i],
-      heroPrefix: heroPrefix,
-    ),
+    itemBuilder: (_, i) =>
+        RecipeCard(recipe: recipes[i], heroPrefix: heroPrefix),
   );
 }

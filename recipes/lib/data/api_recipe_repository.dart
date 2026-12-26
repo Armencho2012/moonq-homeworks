@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:recipes/data/api_request_exception.dart';
 import 'package:recipes/data/recipe_repository.dart';
 import 'package:recipes/models/recipe.dart';
+import 'package:recipes/models/recipe_page.dart';
 
 class ApiRecipeRepository implements RecipeRepository {
   static const String _baseUrl = 'https://dummyjson.com/recipes';
@@ -36,9 +37,18 @@ class ApiRecipeRepository implements RecipeRepository {
         .toList();
   }
 
+  RecipePage _parseRecipePage(Map<String, dynamic> data) {
+    return RecipePage(
+      recipes: _parseRecipes(data),
+      total: (data['total'] as num).toInt(),
+      skip: (data['skip'] as num).toInt(),
+      limit: (data['limit'] as num).toInt(),
+    );
+  }
+
   @override
   Future<List<Recipe>> fetchRecipes() async {
-    final url = Uri.parse(_baseUrl);
+    final url = Uri.parse('$_baseUrl?limit=100');
     final data = await _getJson(url);
     final recipes = _parseRecipes(data);
     debugPrint('📡 GET ${url.path} → 200 · ${recipes.length} բաղադրատոմս');
@@ -55,10 +65,51 @@ class ApiRecipeRepository implements RecipeRepository {
 
   @override
   Future<List<Recipe>> searchRecipes(String query) async {
-    final url = Uri.parse('$_baseUrl/search?q=${Uri.encodeQueryComponent(query)}');
+    final url = Uri.parse(
+      '$_baseUrl/search?q=${Uri.encodeQueryComponent(query)}',
+    );
     final data = await _getJson(url);
     final recipes = _parseRecipes(data);
     debugPrint('📡 GET ${url.path} → 200 · ${recipes.length} բաղադրատոմս');
     return recipes;
+  }
+
+  @override
+  Future<RecipePage> fetchRecipesPage({
+    int limit = 10,
+    int skip = 0,
+    String? sortBy,
+    String? order,
+  }) async {
+    final params = <String, String>{'limit': '$limit', 'skip': '$skip'};
+    if (sortBy != null) params['sortBy'] = sortBy;
+    if (order != null) params['order'] = order;
+    final url = Uri.parse(_baseUrl).replace(queryParameters: params);
+    final data = await _getJson(url);
+    final page = _parseRecipePage(data);
+    debugPrint(
+      '📡 GET ${url.path} → 200 · ${page.recipes.length} / ${page.total}',
+    );
+    return page;
+  }
+
+  @override
+  Future<RecipePage> searchRecipesPage(
+    String query, {
+    int limit = 10,
+    int skip = 0,
+    String? sortBy,
+    String? order,
+  }) async {
+    final params = <String, String>{
+      'q': query,
+      'limit': '$limit',
+      'skip': '$skip',
+    };
+    if (sortBy != null) params['sortBy'] = sortBy;
+    if (order != null) params['order'] = order;
+    final url = Uri.parse('$_baseUrl/search').replace(queryParameters: params);
+    final data = await _getJson(url);
+    return _parseRecipePage(data);
   }
 }

@@ -56,7 +56,8 @@ class FavoritesScreen extends StatelessWidget {
           childAspectRatio: .78,
         ),
         itemCount: recipes.length,
-        itemBuilder: (_, i) => RecipeCard(recipe: recipes[i], heroPrefix: 'fav'),
+        itemBuilder: (_, i) =>
+            RecipeCard(recipe: recipes[i], heroPrefix: 'fav'),
       );
     },
   );
